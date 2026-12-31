@@ -23,6 +23,7 @@ class RedditCredentials:
     oauth_secret: str
     subreddit: str
     useragent: str
+    send_inbox_replies: bool = False
 
 
 @dataclass
@@ -90,6 +91,7 @@ def load_reddit_config(account_name: str = "reddit_episode_poster") -> RedditCre
         oauth_secret=sec.get("oauth_secret"),
         subreddit=sec.get("subreddit"),
         useragent=sec.get("useragent"),
+        send_inbox_replies=sec.getboolean("send_inbox_replies", fallback=False),
     )
 
 
@@ -170,3 +172,23 @@ def load_post_templates() -> PostTemplates:
         batch_thread_body=sec.get("batch_thread_body", ""),
         formats=formats,
     )
+
+
+def load_youtube_api_key() -> str | None:
+    """Load the YouTube Data API key from config.ini.
+
+    Returns:
+        The API key, or None if config file, [youtube] section or key is missing/empty.
+    """
+    config_path = _get_project_root() / "config.ini"
+
+    if not config_path.exists():
+        return None
+
+    parsed = WhitespaceFriendlyConfigParser()
+    parsed.read(config_path, encoding="utf-8")
+
+    if "youtube" not in parsed:
+        return None
+
+    return parsed["youtube"].get("api_key", "").strip() or None

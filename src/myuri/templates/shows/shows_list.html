@@ -98,8 +98,6 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: var(--text-muted, #888);
-        padding: 0.6rem 0.75rem 0.2rem;
-        pointer-events: none;
         border-top: 1px solid var(--border-color, #333);
         margin-top: 0.25rem;
     }
@@ -107,6 +105,34 @@
     .shows-nav .season-header:first-child {
         border-top: none;
         margin-top: 0;
+    }
+
+    .season-toggle {
+        display: block;
+        width: 100%;
+        padding: 0.6rem 0.75rem 0.2rem;
+        background: transparent;
+        border: none;
+        font: inherit;
+        color: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .season-toggle:hover {
+        color: var(--text-primary);
+    }
+
+    .season-chevron {
+        display: inline-block;
+        margin-right: 0.4em;
+        transition: transform 0.15s;
+    }
+
+    .season-header.collapsed .season-chevron {
+        transform: rotate(-90deg);
     }
 
     .no-results {
@@ -490,6 +516,10 @@
         color: #4caf50;
     }
 
+    .disable-nyaa-trusted-yes {
+        color: #4caf50;
+    }
+
     .enabled-yes {
         color: #4caf50;
     }
@@ -679,7 +709,9 @@
         </div>
         <ul class="shows-nav" id="shows-list">
             {% for season, season_shows in seasons_with_shows %}
-            <li class="season-header" data-season="{{ season.id }}">{{ season }}</li>
+            <li class="season-header" data-season="{{ season.id }}">
+                <button type="button" class="season-toggle" aria-expanded="true"><span class="season-chevron">&#9662;</span>{{ season }}</button>
+            </li>
             {% for show in season_shows %}
             <li class="show-item {% if selected_show.id == show.id %}active{% endif %}{% if not show.enabled %} show-disabled{% endif %}"
                 data-show-id="{{ show.id }}"
@@ -758,6 +790,16 @@
                         </div>
                         <span class="show-info-value has-source-value {% if selected_show.has_source %}has-source-yes{% endif %}" id="show-has-source-display">
                             {{ selected_show.has_source|yesno:"Yes,No" }}
+                        </span>
+                    </div>
+                    <div class="show-info-row">
+                        <div class="show-info-header">
+                            <span class="show-info-label">Disable Nyaa Trusted</span>
+                            <button class="info-edit-btn" id="edit-disable-nyaa-trusted-btn"
+                                    data-value="{{ selected_show.disable_nyaa_trusted|yesno:'true,false' }}">&#9998;</button>
+                        </div>
+                        <span class="show-info-value disable-nyaa-trusted-value {% if selected_show.disable_nyaa_trusted %}disable-nyaa-trusted-yes{% endif %}" id="show-disable-nyaa-trusted-display">
+                            {{ selected_show.disable_nyaa_trusted|yesno:"Yes,No" }}
                         </span>
                     </div>
                     <div class="show-info-row">
@@ -866,9 +908,24 @@ document.addEventListener('DOMContentLoaded', function() {
     const showItems = showsList.querySelectorAll('.show-item');
     const noResults = document.getElementById('no-results');
 
+    let collapsedSeasons;
+    try {
+        collapsedSeasons = new Set(JSON.parse(localStorage.getItem('collapsedSeasons') || '[]'));
+    } catch (e) {
+        collapsedSeasons = new Set();
+    }
+
+    function saveCollapsedSeasons() {
+        try {
+            localStorage.setItem('collapsedSeasons', JSON.stringify(Array.from(collapsedSeasons)));
+        } catch (e) {}
+    }
+
     function applyShowFilter() {
         const query = searchInput.value.toLowerCase().trim();
         const showDisabled = showDisabledCheckbox.checked;
+        const searching = query !== '';
+        const matchingSeasons = new Set();
         let visibleCount = 0;
 
         showItems.forEach(function(item) {
@@ -883,9 +940,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 aliases.includes(query);
             const matchesEnabled = isEnabled || showDisabled;
 
+            const seasonId = item.dataset.seasonId;
+            const collapsed = !searching && collapsedSeasons.has(seasonId);
+
             if (matchesQuery && matchesEnabled) {
-                item.style.display = '';
+                matchingSeasons.add(seasonId);
                 visibleCount++;
+                item.style.display = collapsed ? 'none' : '';
             } else {
                 item.style.display = 'none';
             }
@@ -896,12 +957,25 @@ document.addEventListener('DOMContentLoaded', function() {
         const seasonHeaders = showsList.querySelectorAll('.season-header');
         seasonHeaders.forEach(function(header) {
             const seasonId = header.dataset.season;
-            const hasVisible = Array.from(
-                showsList.querySelectorAll(`.show-item[data-season-id="${seasonId}"]`)
-            ).some(item => item.style.display !== 'none');
-            header.style.display = hasVisible ? '' : 'none';
+            const collapsed = !searching && collapsedSeasons.has(seasonId);
+            header.style.display = matchingSeasons.has(seasonId) ? '' : 'none';
+            header.classList.toggle('collapsed', collapsed);
+            header.querySelector('.season-toggle').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         });
     }
+
+    showsList.querySelectorAll('.season-toggle').forEach(function(toggle) {
+        toggle.addEventListener('click', function() {
+            const seasonId = toggle.closest('.season-header').dataset.season;
+            if (collapsedSeasons.has(seasonId)) {
+                collapsedSeasons.delete(seasonId);
+            } else {
+                collapsedSeasons.add(seasonId);
+            }
+            saveCollapsedSeasons();
+            applyShowFilter();
+        });
+    });
 
     showDisabledCheckbox.checked = localStorage.getItem('showDisabledShows') === 'true';
     applyShowFilter();
@@ -1021,6 +1095,30 @@ document.addEventListener('DOMContentLoaded', function() {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    function bindBooleanToggle(btnId, endpoint, displayId, yesClass, dataKey, onUpdate) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+            const infoList = document.querySelector('.show-info-list');
+            const showId = infoList.dataset.showId;
+            fetch(`/shows/${showId}/${endpoint}/`, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCsrfToken(), 'Content-Type': 'application/json' },
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) { alert('Error: ' + data.error); return; }
+                const value = data[dataKey];
+                const display = document.getElementById(displayId);
+                display.textContent = value ? 'Yes' : 'No';
+                display.classList.toggle(yesClass, value);
+                btn.dataset.value = value ? 'true' : 'false';
+                if (onUpdate) onUpdate(value, showId);
+            })
+            .catch(err => alert('Error: ' + err.message));
+        });
     }
 
     // Fire Episode Batch functionality
@@ -1418,54 +1516,19 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Show Info — Has Source toggle
-    const editHasSourceBtn = document.getElementById('edit-has-source-btn');
-    if (editHasSourceBtn) {
-        editHasSourceBtn.addEventListener('click', function() {
-            const infoList = document.querySelector('.show-info-list');
-            const showId = infoList.dataset.showId;
-            fetch(`/shows/${showId}/update-has-source/`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCsrfToken(), 'Content-Type': 'application/json' },
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (!data.success) { alert('Error: ' + data.error); return; }
-                const display = document.getElementById('show-has-source-display');
-                display.textContent = data.has_source ? 'Yes' : 'No';
-                display.classList.toggle('has-source-yes', data.has_source);
-                editHasSourceBtn.dataset.value = data.has_source ? 'true' : 'false';
-            })
-            .catch(err => alert('Error: ' + err.message));
-        });
-    }
+    bindBooleanToggle('edit-has-source-btn', 'update-has-source', 'show-has-source-display', 'has-source-yes', 'has_source');
+
+    // Show Info — Disable Nyaa Trusted toggle
+    bindBooleanToggle('edit-disable-nyaa-trusted-btn', 'update-disable-nyaa-trusted', 'show-disable-nyaa-trusted-display', 'disable-nyaa-trusted-yes', 'disable_nyaa_trusted');
 
     // Show Info — Enabled toggle
-    const editEnabledBtn = document.getElementById('edit-enabled-btn');
-    if (editEnabledBtn) {
-        editEnabledBtn.addEventListener('click', function() {
-            const infoList = document.querySelector('.show-info-list');
-            const showId = infoList.dataset.showId;
-            fetch(`/shows/${showId}/update-enabled/`, {
-                method: 'POST',
-                headers: { 'X-CSRFToken': getCsrfToken(), 'Content-Type': 'application/json' },
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (!data.success) { alert('Error: ' + data.error); return; }
-                const display = document.getElementById('show-enabled-display');
-                display.textContent = data.enabled ? 'Yes' : 'No';
-                display.classList.toggle('enabled-yes', data.enabled);
-                editEnabledBtn.dataset.value = data.enabled ? 'true' : 'false';
-
-                const sidebarItem = document.querySelector(`.show-item[data-show-id="${showId}"]`);
-                if (sidebarItem) {
-                    sidebarItem.classList.toggle('show-disabled', !data.enabled);
-                    sidebarItem.dataset.enabled = data.enabled ? 'true' : 'false';
-                }
-            })
-            .catch(err => alert('Error: ' + err.message));
-        });
-    }
+    bindBooleanToggle('edit-enabled-btn', 'update-enabled', 'show-enabled-display', 'enabled-yes', 'enabled', function(value, showId) {
+        const sidebarItem = document.querySelector(`.show-item[data-show-id="${showId}"]`);
+        if (sidebarItem) {
+            sidebarItem.classList.toggle('show-disabled', !value);
+            sidebarItem.dataset.enabled = value ? 'true' : 'false';
+        }
+    });
 
     // Show Info — Episode Count edit
     const editEpisodeCountBtn = document.getElementById('edit-episode-count-btn');

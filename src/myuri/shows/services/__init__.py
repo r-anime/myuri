@@ -16,6 +16,9 @@ def __getattr__(name):
     if name == "NekobtScanner":
         from .nekobt_scanner import NekobtScanner
         return NekobtScanner
+    if name == "YoutubeScanner":
+        from .youtube_scanner import YoutubeScanner
+        return YoutubeScanner
     if name == "NyaaSpecificScanner":
         from .nyaa_specific import NyaaSpecificScanner
         return NyaaSpecificScanner
@@ -46,7 +49,6 @@ def __getattr__(name):
     if name in (
         "import_shows_to_database",
         "get_season_config_files",
-        "delete_season_shows",
         "parse_season_from_filename",
     ):
         from . import season_config_loader
@@ -62,6 +64,7 @@ __all__ = [
     "NyaaSpecificScanner",
     "CrunchyrollScanner",
     "NekobtScanner",
+    "YoutubeScanner",
     "ScanResult",
     "AutoPostService",
     "EpisodeEligibility",
@@ -77,6 +80,5 @@ __all__ = [
     "DiscoveryFailed",
     "import_shows_to_database",
     "get_season_config_files",
-    "delete_season_shows",
     "parse_season_from_filename",
 ]

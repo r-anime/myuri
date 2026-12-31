@@ -37,6 +37,8 @@ oauth_key =
 oauth_secret =
 subreddit = anime
 useragent = MyuriBot 1.0 episode discussion bot
+# Whether Reddit sends inbox notifications for replies to threads this account posts
+send_inbox_replies = false
 
 [reddit_moderator]
 # Moderator account for removing mistakenly-posted threads
@@ -52,6 +54,12 @@ useragent = MyuriBot 1.0 moderator actions
 # Discord webhook URL for notifications (leave empty to disable)
 # Create at: Server Settings → Integrations → Webhooks → New Webhook
 webhook_url =
+
+[youtube]
+# YouTube Data API v3 key for scanning show playlists (leave empty to disable)
+# Create at: Google Cloud Console → APIs & Services → enable "YouTube Data API v3" → Credentials → API key
+api_key =
+
 
 [post]
 title = {show_name} - Episode {episode} discussion

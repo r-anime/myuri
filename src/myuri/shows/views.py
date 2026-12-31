@@ -208,6 +208,7 @@ def fire_next_episode(request, show_id):
             episode=next_number,
             url=result["url"],
             user=request.user.username if request.user.is_authenticated else None,
+            is_final=is_final,
             show_title_en=show.title_en or None,
         )
 
@@ -377,7 +378,6 @@ def season_config_manage(request):
     from .services import (
         get_season_config_files,
         import_shows_to_database,
-        delete_season_shows,
     )
 
     # Get config directory path (relative to src/)
@@ -398,7 +398,6 @@ def season_config_manage(request):
     )
 
     import_result = None
-    delete_result = None
 
     if request.method == "POST":
         action = request.POST.get("action")
@@ -441,30 +440,6 @@ def season_config_manage(request):
             else:
                 messages.error(request, "No file selected")
 
-        elif action == "delete_season":
-            year = request.POST.get("year")
-            season_code = request.POST.get("season")
-            if year and season_code:
-                try:
-                    count = delete_season_shows(int(year), season_code)
-                    delete_result = {
-                        "success": True,
-                        "deleted": count,
-                    }
-                    messages.success(
-                        request,
-                        f"Deleted {count} shows from {season_code.title()} {year}"
-                    )
-                except Exception as e:
-                    logger.exception("Error deleting season shows")
-                    delete_result = {
-                        "success": False,
-                        "error": str(e),
-                    }
-                    messages.error(request, f"Delete failed: {e}")
-            else:
-                messages.error(request, "Invalid season specified")
-
         # Redirect to avoid form resubmission
         return redirect("shows:season_config")
 
@@ -472,7 +447,6 @@ def season_config_manage(request):
         "config_files": config_files,
         "existing_seasons": existing_seasons,
         "import_result": import_result,
-        "delete_result": delete_result,
     })
 
 
@@ -640,8 +614,8 @@ def scan_page(request):
 @admin_required
 @require_POST
 def trigger_scan(request):
-    """Trigger a scan for new episodes from Nyaa.si, Crunchyroll, and Nekobt."""
-    from .services import NyaaScanner, CrunchyrollScanner, NekobtScanner
+    """Trigger a scan for new episodes from Nyaa.si, Crunchyroll, Nekobt, and YouTube."""
+    from .services import NyaaScanner, CrunchyrollScanner, NekobtScanner, YoutubeScanner
     from .services.scan_result import ScanResult
 
     # Get enabled shows
@@ -657,12 +631,16 @@ def trigger_scan(request):
         nyaa_result = NyaaScanner().scan_recent(enabled_shows)
         cr_result = CrunchyrollScanner().scan_recent(enabled_shows)
         nekobt_result = NekobtScanner().scan_recent(enabled_shows)
+        yt_result = YoutubeScanner().scan_recent(enabled_shows)
 
         result = ScanResult(
             scan_time=nyaa_result.scan_time,
-            episodes_found=nyaa_result.episodes_found + cr_result.episodes_found + nekobt_result.episodes_found,
+            episodes_found=(
+                nyaa_result.episodes_found + cr_result.episodes_found
+                + nekobt_result.episodes_found + yt_result.episodes_found
+            ),
             shows_scanned=nyaa_result.shows_scanned,
-            errors=nyaa_result.errors + cr_result.errors + nekobt_result.errors,
+            errors=nyaa_result.errors + cr_result.errors + nekobt_result.errors + yt_result.errors,
         )
 
         # Store results in session
@@ -696,6 +674,7 @@ def scan_individual_show(request, show_id):
     """
     from .services.nyaa_specific import NyaaSpecificScanner
     from .services.nekobt_scanner import NekobtScanner
+    from .services.youtube_scanner import YoutubeScanner
     from .services.scan_result import ScanResult
 
     show = get_object_or_404(Show, id=show_id, enabled=True)
@@ -703,12 +682,13 @@ def scan_individual_show(request, show_id):
     try:
         nyaa_result = NyaaSpecificScanner().scan_show(show, max_age_days=7)
         nekobt_result = NekobtScanner().scan_recent([show], max_age_days=7)
+        yt_result = YoutubeScanner().scan_recent([show], max_age_days=7)
 
         combined = ScanResult(
             scan_time=nyaa_result.scan_time,
-            episodes_found=nyaa_result.episodes_found + nekobt_result.episodes_found,
+            episodes_found=nyaa_result.episodes_found + nekobt_result.episodes_found + yt_result.episodes_found,
             shows_scanned=1,
-            errors=nyaa_result.errors + nekobt_result.errors,
+            errors=nyaa_result.errors + nekobt_result.errors + yt_result.errors,
         )
 
         return JsonResponse({
@@ -1062,6 +1042,7 @@ def fire_custom_episode(request):
             discussion_subject=discussion_subject,
             url=result["url"],
             user=request.user.username if request.user.is_authenticated else None,
+            is_final=is_final,
             show_title_en=custom_show["show_name_en"] or None,
         )
 
@@ -1246,6 +1227,16 @@ def update_show_has_source(request, show_id):
     show.has_source = not show.has_source
     show.save()
     return JsonResponse({"success": True, "has_source": show.has_source})
+
+
+@admin_required
+@require_POST
+def update_show_disable_nyaa_trusted(request, show_id):
+    """Toggle the disable_nyaa_trusted flag for a show."""
+    show = get_object_or_404(Show, id=show_id)
+    show.disable_nyaa_trusted = not show.disable_nyaa_trusted
+    show.save()
+    return JsonResponse({"success": True, "disable_nyaa_trusted": show.disable_nyaa_trusted})
 
 
 @admin_required
