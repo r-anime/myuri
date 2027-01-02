@@ -121,7 +121,7 @@ info:
   official: 'https://arafo-kenja.com/'
   subreddit: ''
 streams:
-  crunchyroll: ''
+  crunchyroll: 'https://www.crunchyroll.com/series/GT00392349'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
@@ -202,7 +202,7 @@ info:
   official: 'https://boukensha-license-anime.com/'
   subreddit: ''
 streams:
-  crunchyroll: ''
+  crunchyroll: 'https://www.crunchyroll.com/series/GT00392387'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
@@ -338,7 +338,7 @@ info:
   official: 'https://onnashisho.deregula.com/'
   subreddit: ''
 streams:
-  crunchyroll: ''
+  crunchyroll: 'https://www.crunchyroll.com/series/GT00393636'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
@@ -541,11 +541,11 @@ streams:
   nyaa: ''
 ---
 title: 'Haru to Gen ~70-sai, Hajimete no Kosodate~'
-title_en: ''
+title_en: 'Haru and Gen -First-Time Parenting at 70'
 alias: ['']
 has_source: true
 info:
-  mal: ''
+  mal: 'https://myanimelist.net/anime/65223'
   anilist: ''
   livechart: 'https://www.livechart.me/anime/13799'
   anidb: 'http://anidb.net/a20374'
@@ -716,7 +716,7 @@ info:
   official: 'https://www.soudouki.com/'
   subreddit: ''
 streams:
-  crunchyroll: ''
+  crunchyroll: 'https://www.crunchyroll.com/series/GT00392341'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
@@ -797,7 +797,7 @@ info:
   official: 'https://chiharasan-anime.com/'
   subreddit: ''
 streams:
-  crunchyroll: ''
+  crunchyroll: 'https://www.crunchyroll.com/series/GT00392332'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
@@ -986,7 +986,7 @@ info:
   official: 'https://kinioto-anime.com/'
   subreddit: ''
 streams:
-  crunchyroll: ''
+  crunchyroll: 'https://www.crunchyroll.com/series/GT00392395'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
@@ -1328,7 +1328,7 @@ title_en: 'Mob-Faced Lady: Why Did This Happen, Even though I Was Reincarnated a
 alias: ['']
 has_source: true
 info:
-  mal: ''
+  mal: 'https://myanimelist.net/anime/65584'
   anilist: ''
   livechart: 'https://www.livechart.me/anime/13955'
   anidb: ''
@@ -1480,8 +1480,8 @@ streams:
   hidive: ''
   animelab|AnimeLab: ''
   vrv|VRV: ''
-  hulu|Hulu: ''
-  disney|Disney: ''
+  hulu|Hulu: 'https://www.hulu.com/series/54a25fcf-a472-4d40-9968-13e2957e5abf'
+  disney|Disney: 'https://www.disneyplus.com/browse/entity-62114046-aeac-442f-aa99-21ce55571bb2'
   youtube: ''
   nyaa: ''
 ---
@@ -1679,7 +1679,7 @@ title_en: 'Redoing My Youth In Another World -The God Of Death Is My Fanboy-'
 alias: ['']
 has_source: true
 info:
-  mal: ''
+  mal: 'https://myanimelist.net/anime/65643'
   anilist: ''
   livechart: 'https://www.livechart.me/anime/13951'
   anidb: ''
@@ -1831,8 +1831,8 @@ streams:
   hidive: ''
   animelab|AnimeLab: ''
   vrv|VRV: ''
-  hulu|Hulu: ''
-  disney|Disney: ''
+  hulu|Hulu: 'https://www.hulu.com/series/5dcf8f0f-4262-4d50-9a57-1814838dbf4d'
+  disney|Disney: 'https://www.disneyplus.com/browse/entity-5dcf8f0f-4262-4d50-9a57-1814838dbf4d'
   youtube: ''
   nyaa: ''
 ---
