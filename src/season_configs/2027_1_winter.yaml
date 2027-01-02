@@ -269,34 +269,6 @@ streams:
   youtube: ''
   nyaa: ''
 ---
-title: "Demons' Crest"
-title_en: "Devils' Crest"
-alias: ['Demons Crest', 'Devils Crest']
-has_source: true
-info:
-  mal: 'https://myanimelist.net/anime/63045'
-  anilist: 'https://anilist.co/anime/203275'
-  livechart: 'https://www.livechart.me/anime/13412'
-  anidb: 'http://anidb.net/a19751'
-  kitsu: 'https://kitsu.app/anime/50851'
-  animeplanet: 'http://www.anime-planet.com/anime/demons-crest'
-  official: 'https://demonscrest-anime.com/'
-  subreddit: ''
-streams:
-  crunchyroll: ''
-  museasia: ''
-  anione: ''
-  funimation|Funimation: ''
-  wakanim|Wakanim: ''
-  hidive: ''
-  animelab|AnimeLab: ''
-  vrv|VRV: ''
-  hulu|Hulu: ''
-  disney|Disney: ''
-  prime|PrimeVideo: 'https://www.primevideo.com/detail/0J35D20PPSSNACER7Z6BEAHQFW?tr=nz'
-  youtube: ''
-  nyaa: ''
----
 title: 'Dengeki Daisy'
 title_en: ''
 alias: ['']
@@ -447,33 +419,6 @@ info:
   subreddit: ''
 streams:
   crunchyroll: 'https://www.crunchyroll.com/series/GT00392344'
-  museasia: ''
-  anione: ''
-  funimation|Funimation: ''
-  wakanim|Wakanim: ''
-  hidive: ''
-  animelab|AnimeLab: ''
-  vrv|VRV: ''
-  hulu|Hulu: ''
-  disney|Disney: ''
-  youtube: ''
-  nyaa: ''
----
-title: 'Genso Suikoden'
-title_en: 'Suikoden: The Anime'
-alias: ['']
-has_source: true
-info:
-  mal: 'https://myanimelist.net/anime/61140'
-  anilist: 'https://anilist.co/anime/187316'
-  livechart: 'https://www.livechart.me/anime/13068'
-  anidb: 'http://anidb.net/a19194'
-  kitsu: 'https://kitsu.app/anime/50988'
-  animeplanet: 'http://www.anime-planet.com/anime/gensou-suikoden'
-  official: 'https://www.suikoden-anime.com/'
-  subreddit: ''
-streams:
-  crunchyroll: 'https://www.crunchyroll.com/series/GT00393473'
   museasia: ''
   anione: ''
   funimation|Funimation: ''
